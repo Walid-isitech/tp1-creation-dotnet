@@ -1,16 +1,19 @@
 namespace AutoNova.Creation.Parametres;
 
-// Partie C.1 : à transformer en Singleton
+// Partie C.1 : version NAÏVE (étape 1) — pas thread-safe
 public class ParametresVenteGlobaux : IParametresVente
 {
     private static int _nombreInstancesCreees;
 
-    public static ParametresVenteGlobaux Instance => throw new NotImplementedException();
+    private static ParametresVenteGlobaux? _instance;
+
+    // Si l'instance n'existe pas encore, on la crée
+    public static ParametresVenteGlobaux Instance => _instance ??= new ParametresVenteGlobaux();
 
     /// <summary>Compteur de diagnostic, utilisé par les tests. Ne pas modifier.</summary>
     public static int NombreInstancesCreees => _nombreInstancesCreees;
 
-    public ParametresVenteGlobaux()
+    private ParametresVenteGlobaux()
     {
         Thread.Sleep(50);   // simule le chargement des paramètres depuis la base de données
         Interlocked.Increment(ref _nombreInstancesCreees);

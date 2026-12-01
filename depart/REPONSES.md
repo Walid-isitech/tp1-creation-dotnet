@@ -64,6 +64,8 @@ Version naïve : nombre d'instances créées, et explication :
 
 Avec `??=`, le test des 8 threads a obtenu **8 instances différentes** (le constructeur a été appelé 8 fois au lieu d'une). `_instance ??= new ...` fait deux choses : il regarde si `_instance` est null, puis il crée l'objet. Ce n'est pas atomique. Les 8 threads démarrent en même temps, ils voient tous `_instance` à null, et ils font tous `new`. Le `Thread.Sleep(50)` du constructeur rallonge le moment où `_instance` est encore null, donc le problème se voit à chaque fois.
 
+Correction : `Lazy<T>` est thread-safe par défaut, le constructeur n'est appelé qu'une fois. On met aussi `sealed` pour empêcher l'héritage, et le constructeur en `private` pour que personne ne fasse `new`.
+
 7.
 
 8.

@@ -66,9 +66,9 @@ Avec `??=`, le test des 8 threads a obtenu **8 instances différentes** (le cons
 
 Correction : `Lazy<T>` est thread-safe par défaut, le constructeur n'est appelé qu'une fois. On met aussi `sealed` pour empêcher l'héritage, et le constructeur en `private` pour que personne ne fasse `new`.
 
-7.
+7. Le builder garde un état (modèle, couleur, liste d'options). En singleton, tout le monde partagerait le même builder : deux clients qui configurent en même temps mélangeraient leurs options, et une option ajoutée par l'un se retrouverait chez l'autre. Le directeur `Packs`, lui, n'a aucun champ : il reçoit le builder en paramètre. On peut donc le partager sans risque.
 
-8.
+8. Non. Si `ConfigurationBuilder` lisait `ParametresVenteGlobaux.Instance.TauxTva`, la TVA serait toujours 20 % et on ne pourrait pas la remplacer par une fausse TVA à 10 % dans le test. La dépendance serait cachée (on ne la voit pas dans le constructeur). Avec l'injection, le builder reçoit un `IParametresVente` et on peut lui passer ce qu'on veut. Dans une application ASP.NET Core, on choisirait la deuxième version : l'injection avec `AddSingleton<IParametresVente, ParametresVente>()`. On a quand même une seule instance, mais c'est le conteneur qui la gère.
 
 ## Bonus · Abstract Factory
 

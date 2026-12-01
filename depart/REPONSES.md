@@ -49,14 +49,14 @@ classDiagram
 
 | Participant | Classe(s) |
 |---|---|
-| Builder | |
-| ConcreteBuilder | |
-| Director | |
-| Product | |
+| Builder | `IConfigurateur<TResultat>` |
+| ConcreteBuilder | `ConfigurationBuilder`, `FicheTexteBuilder` |
+| Director | `Packs` |
+| Product | `Configuration` (et la fiche `string` pour `FicheTexteBuilder`) |
 
-5.
+5. Rien. `Packs` ne connaît que l'interface `IConfigurateur<TResultat>`, il appelle les étapes dans l'ordre sans savoir ce que le builder produit. Pour avoir une fiche texte, on lui passe juste un autre builder (`FicheTexteBuilder`). Le directeur connaît l'ordre des étapes, le builder connaît le format.
 
-6.
+6. C'est `ConfigurationBuilder` qui le refuse, dans `Resultat()`, parce que l'attelage est réservé aux automobiles et que le Zip est un scooter. Ce n'est pas au directeur de le faire : son rôle est seulement d'enchaîner les étapes. La règle de validation fait partie de la construction de la `Configuration`. D'ailleurs `FicheTexteBuilder`, avec le même directeur, ne vérifie rien : chaque builder décide de ses règles.
 
 ## Partie C · Singleton
 

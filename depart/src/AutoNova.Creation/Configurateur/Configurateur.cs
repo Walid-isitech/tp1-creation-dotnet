@@ -1,3 +1,4 @@
+using System.Text;
 using AutoNova.Creation.Domaine;
 using AutoNova.Creation.Parametres;
 
@@ -16,31 +17,114 @@ public sealed record Configuration(Modele Modele, string Couleur, IReadOnlyList<
     decimal PrixHt, decimal PrixTtc);
 
 // Partie B.1 : le builder qui produit une Configuration validée et chiffrée
-#pragma warning disable CS9113 // retirer cette ligne quand le paramètre est utilisé
 public class ConfigurationBuilder(IParametresVente parametres) : IConfigurateur<Configuration>
-#pragma warning restore CS9113
 {
-    public void PourModele(Modele modele) => throw new NotImplementedException();
-    public void EnCouleur(string couleur) => throw new NotImplementedException();
-    public void AvecOption(Option option) => throw new NotImplementedException();
-    public Configuration Resultat() => throw new NotImplementedException();
+    private Modele? _modele;
+    private string _couleur = "blanc";
+    private readonly List<Option> _options = [];
+
+    public void PourModele(Modele modele)
+    {
+        _modele = modele;
+    }
+
+    public void EnCouleur(string couleur)
+    {
+        _couleur = couleur;
+    }
+
+    public void AvecOption(Option option)
+    {
+        // une option ajoutée deux fois n'est comptée qu'une fois
+        if (!_options.Contains(option))
+        {
+            _options.Add(option);
+        }
+    }
+
+    public Configuration Resultat()
+    {
+        if (_modele == null)
+        {
+            throw new InvalidOperationException("Aucun modèle n'a été choisi");
+        }
+
+        // c'est le builder qui vérifie que la configuration est valide
+        foreach (var option in _options)
+        {
+            if (option.ReserveeA != null && option.ReserveeA != _modele.Type)
+            {
+                throw new InvalidOperationException(
+                    $"L'option {option.Libelle} n'est pas disponible pour {_modele.Nom}");
+            }
+        }
+
+        decimal prixHt = _modele.PrixHt;
+        foreach (var option in _options)
+        {
+            prixHt += option.PrixHt;
+        }
+
+        decimal prixTtc = Math.Round(prixHt * (1 + parametres.TauxTva), 2);
+
+        // ToList() fait une copie : la configuration ne bouge plus si on continue d'utiliser le builder
+        return new Configuration(_modele, _couleur, _options.ToList(), prixHt, prixTtc);
+    }
 }
 
 // Partie B.3 : un second builder, autre représentation des mêmes étapes
 public class FicheTexteBuilder : IConfigurateur<string>
 {
-    public void PourModele(Modele modele) => throw new NotImplementedException();
-    public void EnCouleur(string couleur) => throw new NotImplementedException();
-    public void AvecOption(Option option) => throw new NotImplementedException();
-    public string Resultat() => throw new NotImplementedException();
+    private string _modele = "";
+    private string _couleur = "blanc";
+    private readonly List<string> _options = [];
+
+    public void PourModele(Modele modele)
+    {
+        _modele = modele.Nom;
+    }
+
+    public void EnCouleur(string couleur)
+    {
+        _couleur = couleur;
+    }
+
+    public void AvecOption(Option option)
+    {
+        _options.Add(option.Libelle);
+    }
+
+    public string Resultat()
+    {
+        var texte = new StringBuilder();
+        texte.Append($"{_modele} · {_couleur}");
+        foreach (var option in _options)
+        {
+            texte.Append($"\n+ {option}");
+        }
+        return texte.ToString();
+    }
 }
 
 // Partie B.2 : le directeur
+// Il connaît l'ORDRE des étapes, pas ce que le builder produit (Configuration ou texte)
 public class Packs
 {
-    public TResultat Famille<TResultat>(IConfigurateur<TResultat> configurateur, Modele modele) =>
-        throw new NotImplementedException();
+    public TResultat Famille<TResultat>(IConfigurateur<TResultat> configurateur, Modele modele)
+    {
+        configurateur.PourModele(modele);
+        configurateur.EnCouleur("gris");
+        configurateur.AvecOption(Catalogue.Gps);
+        configurateur.AvecOption(Catalogue.Attelage);
+        return configurateur.Resultat();
+    }
 
-    public TResultat Urbain<TResultat>(IConfigurateur<TResultat> configurateur, Modele modele) =>
-        throw new NotImplementedException();
+    public TResultat Urbain<TResultat>(IConfigurateur<TResultat> configurateur, Modele modele)
+    {
+        configurateur.PourModele(modele);
+        configurateur.EnCouleur("blanc");
+        configurateur.AvecOption(Catalogue.Gps);
+        configurateur.AvecOption(Catalogue.TopCase);
+        return configurateur.Resultat();
+    }
 }
